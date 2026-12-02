@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Thrash PDF — lightweight, local-first PDF tools that run entirely in your browser. No uploads, no accounts.">
+  <meta name="theme-color" content="#1b1b1b">
+  <title>Thrash PDF</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/icons/icon.svg" alt="" width="28" height="28">
+      <span class="brand-name">THRASH&nbsp;<span class="gold">PDF</span></span>
+      <span class="brand-sub">local-first PDF tools</span>
+    </div>
+    <nav class="nav" aria-label="Tools">
+      <button type="button" class="nav-btn" data-nav="merge">Merge</button>
+      <button type="button" class="nav-btn" data-nav="split">Split</button>
+      <button type="button" class="nav-btn" data-nav="compress">Compress</button>
+      <button type="button" class="nav-btn" data-nav="rotate">Rotate</button>
+      <button type="button" class="nav-btn" data-nav="organize">Organize</button>
+      <button type="button" class="nav-btn" data-nav="images">Images&nbsp;→&nbsp;PDF</button>
+      <button type="button" class="nav-btn" data-nav="pdf-to-images">PDF&nbsp;→&nbsp;Images</button>
+      <button type="button" class="nav-btn" data-nav="watermark">Watermark</button>
+      <button type="button" class="nav-btn" data-nav="page-numbers">Page&nbsp;Numbers</button>
+      <button type="button" class="nav-btn" data-nav="metadata">Metadata</button>
+      <button type="button" class="nav-btn nav-about" data-nav="about">About</button>
+    </nav>
+    <span class="badge">GPL-3.0 · v1.0</span>
+  </header>
+
+  <main id="main" class="main">
+
+    <!-- MERGE -->
+    <section class="tool" id="tool-merge" data-feature="merge" hidden>
+      <h1>Merge PDF</h1>
+      <p class="hint">Combine several PDF files into one. Files are processed in the order shown below.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="merge-input" class="file-input" accept=".pdf,application/pdf" multiple>
+        <label for="merge-input" class="btn">Choose PDF files</label>
+        <span class="hint">or drop them here</span>
+      </div>
+      <ul class="file-list" data-file-list aria-label="Selected files"></ul>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="run">Merge PDFs</button>
+      </div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download merged PDF</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- SPLIT -->
+    <section class="tool" id="tool-split" data-feature="split" hidden>
+      <h1>Split PDF</h1>
+      <p class="hint">Extract pages or page ranges. Enter ranges like <code>1-3, 5, 8-10</code>.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="split-input" class="file-input" accept=".pdf,application/pdf">
+        <label for="split-input" class="btn">Choose a PDF file</label>
+        <span class="hint">or drop it here</span>
+      </div>
+      <p class="file-meta" data-file-meta></p>
+      <div class="field">
+        <label for="split-ranges">Page ranges</label>
+        <input type="text" id="split-ranges" data-ranges placeholder="e.g. 1-3, 5, 8-10" autocomplete="off">
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="extract">Extract to single PDF</button>
+        <button type="button" class="btn" data-action="ranges-zip">Each range as separate PDF (ZIP)</button>
+        <button type="button" class="btn" data-action="pages-zip">Every page separately (ZIP)</button>
+      </div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- COMPRESS -->
+    <section class="tool" id="tool-compress" data-feature="compress" hidden>
+      <h1>Compress PDF</h1>
+      <p class="hint">Try to reduce file size. Results depend on the document — compression is never guaranteed.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="compress-input" class="file-input" accept=".pdf,application/pdf">
+        <label for="compress-input" class="btn">Choose a PDF file</label>
+        <span class="hint">or drop it here</span>
+      </div>
+      <p class="file-meta" data-file-meta></p>
+      <fieldset class="field">
+        <legend>Compression level</legend>
+        <label class="radio"><input type="radio" name="compress-level" value="low" checked> <strong>Low</strong> — re-save with structural optimization. Keeps text searchable.</label>
+        <label class="radio"><input type="radio" name="compress-level" value="medium"> <strong>Medium</strong> — re-render pages as images (1.5× scale, quality 70%). Text may no longer be selectable.</label>
+        <label class="radio"><input type="radio" name="compress-level" value="high"> <strong>High</strong> — re-render pages as images (1× scale, quality 50%). Smallest result, text becomes image.</label>
+      </fieldset>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="run">Compress</button>
+      </div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download result</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ROTATE -->
+    <section class="tool" id="tool-rotate" data-feature="rotate" hidden>
+      <h1>Rotate PDF</h1>
+      <p class="hint">Rotate all pages or only the pages you select. Everything else stays unchanged.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="rotate-input" class="file-input" accept=".pdf,application/pdf">
+        <label for="rotate-input" class="btn">Choose a PDF file</label>
+        <span class="hint">or drop it here</span>
+      </div>
+      <p class="file-meta" data-file-meta></p>
+      <div class="field">
+        <label for="rotate-angle">Rotation</label>
+        <select id="rotate-angle">
+          <option value="90">90° clockwise</option>
+          <option value="180">180°</option>
+          <option value="270">270° clockwise (90° counter-clockwise)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="rotate-pages">Pages</label>
+        <select id="rotate-scope">
+          <option value="all">All pages</option>
+          <option value="range">Selected pages only</option>
+        </select>
+        <input type="text" id="rotate-pages" placeholder="e.g. 1-3, 5" autocomplete="off" disabled>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="run">Rotate</button>
+      </div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download rotated PDF</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ORGANIZE -->
+    <section class="tool" id="tool-organize" data-feature="organize" hidden>
+      <h1>Organize PDF</h1>
+      <p class="hint">Reorder, delete, and duplicate pages. Drag pages to move them, or use the buttons. Export when done.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="organize-input" class="file-input" accept=".pdf,application/pdf">
+        <label for="organize-input" class="btn">Choose a PDF file</label>
+        <span class="hint">or drop it here</span>
+      </div>
+      <p class="file-meta" data-file-meta></p>
+      <div class="toolbar" data-toolbar hidden>
+        <button type="button" class="btn small" data-action="select-all">Select all</button>
+        <button type="button" class="btn small" data-action="select-none">Clear selection</button>
+        <button type="button" class="btn small" data-action="move-left">◀ Move</button>
+        <button type="button" class="btn small" data-action="move-right">Move ▶</button>
+        <button type="button" class="btn small" data-action="duplicate">Duplicate</button>
+        <button type="button" class="btn small danger" data-action="delete">Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn primary" data-action="export">Export PDF</button>
+      </div>
+      <div class="pages" data-pages role="list" aria-label="Pages"></div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download organized PDF</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- IMAGES TO PDF -->
+    <section class="tool" id="tool-images" data-feature="images" hidden>
+      <h1>Images to PDF</h1>
+      <p class="hint">Turn JPG, PNG, or WebP images into a single PDF. Reorder them below before exporting.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="images-input" class="file-input" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple>
+        <label for="images-input" class="btn">Choose images</label>
+        <span class="hint">or drop them here</span>
+      </div>
+      <ul class="file-list thumbs" data-file-list aria-label="Selected images"></ul>
+      <div class="grid2">
+        <div class="field">
+          <label for="images-orientation">Page orientation</label>
+          <select id="images-orientation">
+            <option value="auto">Match each image</option>
+            <option value="portrait">Portrait</option>
+            <option value="landscape">Landscape</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="images-size">Page size</label>
+          <select id="images-size">
+            <option value="a4">A4</option>
+            <option value="letter">US Letter</option>
+            <option value="fit">Fit to image</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="run">Create PDF</button>
+      </div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download PDF</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- PDF TO IMAGES -->
+    <section class="tool" id="tool-pdf-to-images" data-feature="pdf-to-images" hidden>
+      <h1>PDF to Images</h1>
+      <p class="hint">Render PDF pages as PNG or JPG files. Multiple pages are delivered as a ZIP.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="pdf-to-images-input" class="file-input" accept=".pdf,application/pdf">
+        <label for="pdf-to-images-input" class="btn">Choose a PDF file</label>
+        <span class="hint">or drop it here</span>
+      </div>
+      <p class="file-meta" data-file-meta></p>
+      <div class="grid2">
+        <div class="field">
+          <label for="pti-format">Image format</label>
+          <select id="pti-format">
+            <option value="png">PNG (lossless)</option>
+            <option value="jpeg">JPG (smaller)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pti-scale">Scale</label>
+          <select id="pti-scale">
+            <option value="1">1× (screen)</option>
+            <option value="1.5" selected>1.5×</option>
+            <option value="2">2× (high quality)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" data-quality-field hidden>
+        <label for="pti-quality">JPG quality: <span data-quality-value>85</span>%</label>
+        <input type="range" id="pti-quality" min="30" max="100" value="85">
+      </div>
+      <div class="field">
+        <label for="pti-pages">Pages</label>
+        <select id="pti-scope">
+          <option value="all">All pages</option>
+          <option value="range">Selected pages only</option>
+        </select>
+        <input type="text" id="pti-pages" placeholder="e.g. 1-3, 5" autocomplete="off" disabled>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="run">Export images</button>
+      </div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- WATERMARK -->
+    <section class="tool" id="tool-watermark" data-feature="watermark" hidden>
+      <h1>Add Watermark</h1>
+      <p class="hint">Stamp a text or image watermark onto all pages or a page range. Original content stays in place.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="watermark-input" class="file-input" accept=".pdf,application/pdf">
+        <label for="watermark-input" class="btn">Choose a PDF file</label>
+        <span class="hint">or drop it here</span>
+      </div>
+      <p class="file-meta" data-file-meta></p>
+      <fieldset class="field">
+        <legend>Watermark type</legend>
+        <label class="radio"><input type="radio" name="wm-type" value="text" checked> Text</label>
+        <label class="radio"><input type="radio" name="wm-type" value="image"> Image (JPG or PNG)</label>
+      </fieldset>
+      <div class="field" data-wm-text>
+        <label for="wm-text">Text</label>
+        <input type="text" id="wm-text" value="DRAFT" autocomplete="off">
+      </div>
+      <div class="field" data-wm-image hidden>
+        <label for="wm-image-input">Image file</label>
+        <input type="file" id="wm-image-input" accept="image/jpeg,image/png">
+        <span class="hint">JPG or PNG</span>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="wm-opacity">Opacity: <span data-opacity-value>30</span>%</label>
+          <input type="range" id="wm-opacity" min="5" max="100" value="30">
+        </div>
+        <div class="field">
+          <label for="wm-rotation">Rotation (degrees)</label>
+          <input type="number" id="wm-rotation" value="-45" min="-180" max="180" step="5">
+        </div>
+        <div class="field">
+          <label for="wm-position">Position</label>
+          <select id="wm-position">
+            <option value="center" selected>Center</option>
+            <option value="top-left">Top left</option>
+            <option value="top-center">Top center</option>
+            <option value="top-right">Top right</option>
+            <option value="middle-left">Middle left</option>
+            <option value="middle-right">Middle right</option>
+            <option value="bottom-left">Bottom left</option>
+            <option value="bottom-center">Bottom center</option>
+            <option value="bottom-right">Bottom right</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="wm-font-size">Text size</label>
+          <input type="number" id="wm-font-size" value="48" min="6" max="200">
+        </div>
+      </div>
+      <div class="field">
+        <label for="wm-pages">Pages</label>
+        <select id="wm-scope">
+          <option value="all">All pages</option>
+          <option value="range">Selected pages only</option>
+        </select>
+        <input type="text" id="wm-pages" placeholder="e.g. 1-3, 5" autocomplete="off" disabled>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="run">Apply watermark</button>
+      </div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download watermarked PDF</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- PAGE NUMBERS -->
+    <section class="tool" id="tool-page-numbers" data-feature="page-numbers" hidden>
+      <h1>Add Page Numbers</h1>
+      <p class="hint">Stamp page numbers onto a document. The starting number and position are up to you.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="page-numbers-input" class="file-input" accept=".pdf,application/pdf">
+        <label for="page-numbers-input" class="btn">Choose a PDF file</label>
+        <span class="hint">or drop it here</span>
+      </div>
+      <p class="file-meta" data-file-meta></p>
+      <div class="grid2">
+        <div class="field">
+          <label for="pn-start">Starting number</label>
+          <input type="number" id="pn-start" value="1" min="0">
+        </div>
+        <div class="field">
+          <label for="pn-size">Font size</label>
+          <input type="number" id="pn-size" value="12" min="6" max="72">
+        </div>
+        <div class="field">
+          <label for="pn-position">Position</label>
+          <select id="pn-position">
+            <option value="bottom-center" selected>Bottom center</option>
+            <option value="bottom-right">Bottom right</option>
+            <option value="bottom-left">Bottom left</option>
+            <option value="top-center">Top center</option>
+            <option value="top-right">Top right</option>
+            <option value="top-left">Top left</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pn-format">Format</label>
+          <select id="pn-format">
+            <option value="{n}" selected>1</option>
+            <option value="{n} / {total}">1 / 20</option>
+            <option value="Page {n}">Page 1</option>
+            <option value="Page {n} of {total}">Page 1 of 20</option>
+            <option value="- {n} -">- 1 -</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pn-pages">Pages</label>
+        <select id="pn-scope">
+          <option value="all">All pages</option>
+          <option value="range">Selected pages only</option>
+        </select>
+        <input type="text" id="pn-pages" placeholder="e.g. 1-3, 5" autocomplete="off" disabled>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="run">Add page numbers</button>
+      </div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download PDF</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- METADATA -->
+    <section class="tool" id="tool-metadata" data-feature="metadata" hidden>
+      <h1>PDF Metadata Editor</h1>
+      <p class="hint">Read and edit the document information fields stored inside a PDF.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="metadata-input" class="file-input" accept=".pdf,application/pdf">
+        <label for="metadata-input" class="btn">Choose a PDF file</label>
+        <span class="hint">or drop it here</span>
+      </div>
+      <p class="file-meta" data-file-meta></p>
+      <div class="field">
+        <label for="meta-title">Title</label>
+        <input type="text" id="meta-title" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="meta-author">Author</label>
+        <input type="text" id="meta-author" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="meta-subject">Subject</label>
+        <input type="text" id="meta-subject" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="meta-keywords">Keywords (comma-separated)</label>
+        <input type="text" id="meta-keywords" autocomplete="off">
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="run">Save metadata</button>
+      </div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download updated PDF</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="tool about" id="tool-about" data-feature="about" hidden>
+      <h1>About Thrash PDF</h1>
+      <p><strong>Small tools. Open source. Your files stay yours.</strong></p>
+      <p>Thrash PDF is a collection of practical PDF utilities that run entirely in your browser. Every operation — merging, splitting, compressing, rendering — happens locally on your device. Your documents are never uploaded to any server, and the application makes no network requests with your file contents.</p>
+      <ul class="about-list">
+        <li><strong>No accounts, no uploads.</strong> Files stay in browser memory only while you work, and are released afterwards.</li>
+        <li><strong>No tracking.</strong> No analytics, no cookies, no third-party scripts.</li>
+        <li><strong>Works offline</strong> after the application assets have been cached by your browser (service worker).</li>
+        <li><strong>Open source</strong> under the GPL-3.0 license. Read the code, audit it, fork it.</li>
+      </ul>
+      <h2>Browser support</h2>
+      <p>Current versions of Chrome, Edge, Firefox, and Safari. Mobile browsers are supported; very large documents may be limited by your device's memory.</p>
+      <h2>Limitations</h2>
+      <ul class="about-list">
+        <li>Password-protected PDFs must be unlocked before use.</li>
+        <li>Compression results vary by document; medium/high compression re-renders pages as images.</li>
+        <li>PDF JavaScript embedded in documents is never executed.</li>
+      </ul>
+      <h2>Privacy</h2>
+      <p>This application does not send your documents anywhere. If a future feature ever required an external service, it would be disclosed here and in the README first.</p>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>Thrash PDF — local-first PDF utilities</span>
+    <span>GPL-3.0 · <a href="https://github.com/thrashtech" rel="noopener">Thrash Tech</a></span>
+  </footer>
+
+  <noscript>
+    <p class="noscript">Thrash PDF requires JavaScript to process files locally in your browser.</p>
+  </noscript>
+
+  <script src="js/pdf-operations.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

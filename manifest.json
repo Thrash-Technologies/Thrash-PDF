@@ -1,0 +1,18 @@
+{
+  "name": "Thrash PDF",
+  "short_name": "Thrash PDF",
+  "description": "Lightweight, local-first PDF tools that run entirely in your browser. No uploads, no accounts.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b1b1b",
+  "theme_color": "#1b1b1b",
+  "icons": [
+    {
+      "src": "assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
