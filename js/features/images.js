@@ -18,27 +18,34 @@ async function imageItem(file) {
     });
   }
 
-  if (file.type === 'image/webp') {
-    const canvas = document.createElement('canvas');
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    canvas.getContext('2d').drawImage(bitmap, 0, 0);
-    const png = await new Promise((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(`Could not convert "${file.name}".`))), 'image/png'));
+  try {
+    const isWebp = file.type === 'image/webp' || (!file.type && /\.webp$/i.test(file.name || ''));
+    if (isWebp) {
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      canvas.getContext('2d').drawImage(bitmap, 0, 0);
+      const png = await new Promise((resolve, reject) =>
+        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(`Could not convert "${file.name}".`))), 'image/png'));
+      canvas.width = canvas.height = 0;
+      return {
+        bytes: new Uint8Array(await png.arrayBuffer()),
+        width: bitmap.width,
+        height: bitmap.height,
+        mime: 'image/png'
+      };
+    }
+
+    const mime = file.type || (/\.png$/i.test(file.name || '') ? 'image/png' : 'image/jpeg');
     return {
-      bytes: new Uint8Array(await png.arrayBuffer()),
+      bytes: new Uint8Array(await readFileBytes(file)),
       width: bitmap.width,
       height: bitmap.height,
-      mime: 'image/png'
+      mime
     };
+  } finally {
+    if (typeof bitmap.close === 'function') bitmap.close();
   }
-
-  return {
-    bytes: new Uint8Array(await readFileBytes(file)),
-    width: bitmap.width,
-    height: bitmap.height,
-    mime: file.type
-  };
 }
 
 export async function init(panel) {

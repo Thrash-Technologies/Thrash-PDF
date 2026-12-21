@@ -4,7 +4,7 @@
  * cached here: they only exist as in-memory object URLs during a session.
  */
 
-const CACHE = 'thrash-pdf-v2';
+const CACHE = 'thrash-pdf-v3';
 
 const ASSETS = [
   './',
@@ -54,6 +54,23 @@ self.addEventListener('fetch', (event) => {
   // Only handle same-origin GET requests (app assets). Blob/data URLs and
   // cross-origin requests (none expected) pass straight through.
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  // Navigations go to the network first so a new deploy is picked up on the
+  // next visit instead of staying pinned in the previous cache.
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put('index.html', copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match('index.html'))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cached) => {

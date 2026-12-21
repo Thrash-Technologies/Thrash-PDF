@@ -26,7 +26,9 @@ export function isPdfFile(file) {
 }
 
 export function isImageFile(file) {
-  return IMAGE_TYPES.includes(file.type);
+  if (IMAGE_TYPES.includes(file.type)) return true;
+  const name = (file.name || '').toLowerCase();
+  return !file.type && /\.(jpe?g|png|webp)$/.test(name);
 }
 
 /** Reject empty selections and files with the wrong type before any work starts. */
@@ -135,7 +137,7 @@ export function createFileList(container, opts = {}) {
     entries.forEach((entry, i) => {
       const li = document.createElement('li');
 
-      if (opts.thumbnail && entry.file.type.startsWith('image/')) {
+      if (opts.thumbnail && isImageFile(entry.file)) {
         const img = document.createElement('img');
         img.className = 'thumb';
         img.alt = '';
@@ -197,7 +199,7 @@ export function createFileList(container, opts = {}) {
     add(files) {
       for (const file of files) {
         const entry = { file, url: null };
-        if (opts.thumbnail && file.type.startsWith('image/')) {
+        if (opts.thumbnail && isImageFile(file)) {
           entry.url = URL.createObjectURL(file);
         }
         entries.push(entry);
