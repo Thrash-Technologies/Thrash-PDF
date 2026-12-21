@@ -63,13 +63,13 @@ Options are remembered in local storage for your next visit. Press `Ctrl+Enter` 
 |------|--------------|
 | **Merge** | Combine multiple PDFs in the order listed — reorder or remove files before merging. |
 | **Split** | Extract ranges like `1-3, 5, 8-10` — one PDF, each range as its own PDF, or every page as its own PDF (ZIP). |
-| **Compress** | Low: structural re-save that keeps text searchable. Medium/High: re-render pages as images — smaller file, text may stop being selectable. |
+| **Compress** | Low: structural re-save that keeps text searchable. Medium/High: re-render pages as images — smaller file, text may stop being selectable. Accepts one or many PDFs; several results download as a ZIP. |
 | **Rotate** | Rotate one PDF or several at once by 90° / 180° / 270°, all pages or a selected range. Multiple results download as a ZIP. |
 | **Organize** | Thumbnail grid — drag to reorder, select, duplicate, delete pages, then export. |
 | **Images → PDF** | Contact-sheet builder: JPG/PNG/WebP/GIF/BMP/AVIF images into one PDF with 1–30 images per sheet, automatic or fixed grid, A4 / F4 / Letter / Legal / A3 / A5 / fit-to-image, orientation, contain/cover, margin, gap, quality, live preview and 90° rotation. Add by picker, drag & drop or paste. |
 | **PDF → Images** | Render pages as PNG or JPG at 1× / 1.5× / 2× scale; multiple pages download as a ZIP. |
-| **Watermark** | Text or image watermark with opacity, position, rotation, and page selection. |
-| **Page Numbers** | Configurable start, position, font size, and format — `1`, `1 / 20`, `Page 1 of 20`. |
+| **Watermark** | Text or image watermark with opacity, position, rotation, and page selection — one or many PDFs at once (ZIP for several). |
+| **Page Numbers** | Configurable start, position, font size, and format — `1`, `1 / 20`, `Page 1 of 20` — one or many PDFs at once (ZIP for several). |
 | **Metadata** | Read and edit title, author, subject, and keywords. |
 
 ## Project structure

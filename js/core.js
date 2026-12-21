@@ -77,6 +77,25 @@ export function releaseResult(panel) {
   clearResult(panel);
 }
 
+/** Return a unique file name, appending -2, -3, … when a name is already used. */
+export function uniqueName(name, used) {
+  if (!used.has(name)) {
+    used.add(name);
+    return name;
+  }
+  const dot = name.lastIndexOf('.');
+  const stem = dot > 0 ? name.slice(0, dot) : name;
+  const ext = dot > 0 ? name.slice(dot) : '';
+  let n = 2;
+  let candidate = `${stem}-${n}${ext}`;
+  while (used.has(candidate)) {
+    n += 1;
+    candidate = `${stem}-${n}${ext}`;
+  }
+  used.add(candidate);
+  return candidate;
+}
+
 /* ---------- formatting ---------- */
 
 export function formatBytes(n) {

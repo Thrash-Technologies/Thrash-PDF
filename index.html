@@ -88,12 +88,13 @@
     <!-- COMPRESS -->
     <section class="tool" id="tool-compress" data-feature="compress" hidden>
       <h1>Compress PDF</h1>
-      <p class="hint">Try to reduce file size. Results depend on the document — compression is never guaranteed.</p>
+      <p class="hint">Try to reduce file size for one PDF or several at once. Results depend on the document — compression is never guaranteed.</p>
       <div class="drop" data-drop>
-        <input type="file" id="compress-input" class="file-input" accept=".pdf,application/pdf">
-        <label for="compress-input" class="btn">Choose a PDF file</label>
-        <span class="hint">or drop it here</span>
+        <input type="file" id="compress-input" class="file-input" accept=".pdf,application/pdf" multiple>
+        <label for="compress-input" class="btn">Choose PDF file(s)</label>
+        <span class="hint">or drop them here</span>
       </div>
+      <ul class="file-list" data-file-list aria-label="Selected PDF files"></ul>
       <p class="file-meta" data-file-meta></p>
       <fieldset class="field">
         <legend>Compression level</legend>
@@ -345,12 +346,13 @@
     <!-- WATERMARK -->
     <section class="tool" id="tool-watermark" data-feature="watermark" hidden>
       <h1>Add Watermark</h1>
-      <p class="hint">Stamp a text or image watermark onto all pages or a page range. Original content stays in place.</p>
+      <p class="hint">Stamp a text or image watermark onto all pages or a page range of one PDF or several at once. Original content stays in place.</p>
       <div class="drop" data-drop>
-        <input type="file" id="watermark-input" class="file-input" accept=".pdf,application/pdf">
-        <label for="watermark-input" class="btn">Choose a PDF file</label>
-        <span class="hint">or drop it here</span>
+        <input type="file" id="watermark-input" class="file-input" accept=".pdf,application/pdf" multiple>
+        <label for="watermark-input" class="btn">Choose PDF file(s)</label>
+        <span class="hint">or drop them here</span>
       </div>
+      <ul class="file-list" data-file-list aria-label="Selected PDF files"></ul>
       <p class="file-meta" data-file-meta></p>
       <fieldset class="field">
         <legend>Watermark type</legend>
@@ -416,12 +418,13 @@
     <!-- PAGE NUMBERS -->
     <section class="tool" id="tool-page-numbers" data-feature="page-numbers" hidden>
       <h1>Add Page Numbers</h1>
-      <p class="hint">Stamp page numbers onto a document. The starting number and position are up to you.</p>
+      <p class="hint">Stamp page numbers onto one document or several at once. The starting number and position are up to you.</p>
       <div class="drop" data-drop>
-        <input type="file" id="page-numbers-input" class="file-input" accept=".pdf,application/pdf">
-        <label for="page-numbers-input" class="btn">Choose a PDF file</label>
-        <span class="hint">or drop it here</span>
+        <input type="file" id="page-numbers-input" class="file-input" accept=".pdf,application/pdf" multiple>
+        <label for="page-numbers-input" class="btn">Choose PDF file(s)</label>
+        <span class="hint">or drop them here</span>
       </div>
+      <ul class="file-list" data-file-list aria-label="Selected PDF files"></ul>
       <p class="file-meta" data-file-meta></p>
       <div class="grid2">
         <div class="field">
