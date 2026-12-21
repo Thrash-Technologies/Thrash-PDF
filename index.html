@@ -115,12 +115,13 @@
     <!-- ROTATE -->
     <section class="tool" id="tool-rotate" data-feature="rotate" hidden>
       <h1>Rotate PDF</h1>
-      <p class="hint">Rotate all pages or only the pages you select. Everything else stays unchanged.</p>
+      <p class="hint">Rotate one PDF or several at once. Choose the angle and page scope, then rotate everything in one pass.</p>
       <div class="drop" data-drop>
-        <input type="file" id="rotate-input" class="file-input" accept=".pdf,application/pdf">
-        <label for="rotate-input" class="btn">Choose a PDF file</label>
-        <span class="hint">or drop it here</span>
+        <input type="file" id="rotate-input" class="file-input" accept=".pdf,application/pdf" multiple>
+        <label for="rotate-input" class="btn">Choose PDF file(s)</label>
+        <span class="hint">or drop them here</span>
       </div>
+      <ul class="file-list" data-file-list aria-label="Selected PDF files"></ul>
       <p class="file-meta" data-file-meta></p>
       <div class="field">
         <label for="rotate-angle">Rotation</label>
@@ -181,33 +182,107 @@
     <!-- IMAGES TO PDF -->
     <section class="tool" id="tool-images" data-feature="images" hidden>
       <h1>Images to PDF</h1>
-      <p class="hint">Turn JPG, PNG, or WebP images into a single PDF. Reorder them below before exporting.</p>
+      <p class="hint">Build a contact-sheet style PDF from many images: add images, set the grid and paper, check the preview, then export. Everything stays in your browser.</p>
       <div class="drop" data-drop>
-        <input type="file" id="images-input" class="file-input" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple>
+        <input type="file" id="images-input" class="file-input" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif" multiple>
         <label for="images-input" class="btn">Choose images</label>
-        <span class="hint">or drop them here</span>
+        <span class="hint">or drop / paste them here</span>
       </div>
-      <ul class="file-list thumbs" data-file-list aria-label="Selected images"></ul>
+      <div class="toolbar">
+        <button type="button" class="btn small" data-action="sort">Sort by name</button>
+        <button type="button" class="btn small" data-action="reverse">Reverse order</button>
+        <button type="button" class="btn small danger" data-action="clear">Clear all</button>
+        <span class="spacer"></span>
+        <span class="file-meta" data-image-summary>No images yet.</span>
+      </div>
+      <ul class="file-list thumbs image-list" data-image-list aria-label="Selected images"></ul>
       <div class="grid2">
         <div class="field">
-          <label for="images-orientation">Page orientation</label>
-          <select id="images-orientation">
-            <option value="auto">Match each image</option>
+          <label for="img-paper">Paper size</label>
+          <select id="img-paper">
+            <option value="a4" selected>A4 (210 × 297 mm)</option>
+            <option value="f4">F4 / Folio (215 × 330 mm)</option>
+            <option value="letter">US Letter</option>
+            <option value="legal">US Legal</option>
+            <option value="a3">A3</option>
+            <option value="a5">A5</option>
+            <option value="fit">Fit to image (one per page)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="img-orientation">Orientation</label>
+          <select id="img-orientation">
+            <option value="auto" selected>Automatic</option>
             <option value="portrait">Portrait</option>
             <option value="landscape">Landscape</option>
           </select>
         </div>
         <div class="field">
-          <label for="images-size">Page size</label>
-          <select id="images-size">
-            <option value="a4">A4</option>
-            <option value="letter">US Letter</option>
-            <option value="fit">Fit to image</option>
+          <label for="img-layout">Layout</label>
+          <select id="img-layout">
+            <option value="auto" selected>Automatic grid</option>
+            <option value="fixed">Fixed columns × rows</option>
           </select>
         </div>
+        <div class="field" data-fixed-layout hidden>
+          <label>Grid (columns × rows)</label>
+          <div class="inline-fields">
+            <input type="number" id="img-cols" min="1" max="10" value="2" aria-label="Columns">
+            <span>×</span>
+            <input type="number" id="img-rows" min="1" max="10" value="2" aria-label="Rows">
+          </div>
+        </div>
+        <div class="field">
+          <label for="img-per-sheet">Images per sheet: <span data-per-value>4</span></label>
+          <div class="per-sheet">
+            <button type="button" class="btn small" data-per="dec" aria-label="Fewer images per sheet">−</button>
+            <input type="number" id="img-per-sheet" min="1" max="30" value="4">
+            <button type="button" class="btn small" data-per="inc" aria-label="More images per sheet">+</button>
+          </div>
+          <div class="per-presets" role="group" aria-label="Images per sheet presets">
+            <button type="button" class="btn small" data-per-preset="1">1</button>
+            <button type="button" class="btn small" data-per-preset="2">2</button>
+            <button type="button" class="btn small" data-per-preset="4">4</button>
+            <button type="button" class="btn small" data-per-preset="6">6</button>
+            <button type="button" class="btn small" data-per-preset="9">9</button>
+            <button type="button" class="btn small" data-per-preset="12">12</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="img-fit">Image fit</label>
+          <select id="img-fit">
+            <option value="contain" selected>Contain (show the whole image)</option>
+            <option value="cover">Cover (fill the cell, crop edges)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="img-margin">Margin: <span data-margin-value>10</span> mm</label>
+          <input type="range" id="img-margin" min="0" max="50" value="10">
+        </div>
+        <div class="field">
+          <label for="img-gap">Gap: <span data-gap-value>5</span> mm</label>
+          <input type="range" id="img-gap" min="0" max="40" value="5">
+        </div>
+        <div class="field">
+          <label for="img-quality">Image quality</label>
+          <select id="img-quality">
+            <option value="300">High (300 dpi)</option>
+            <option value="200" selected>Balanced (200 dpi)</option>
+            <option value="120">Small (120 dpi)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="img-filename">Output file name</label>
+          <input type="text" id="img-filename" value="images.pdf" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <div class="field">
+        <label>Preview</label>
+        <div class="sheet-preview" data-preview-pages></div>
+        <p class="hint" data-preview-more hidden></p>
       </div>
       <div class="actions">
-        <button type="button" class="btn primary" data-action="run">Create PDF</button>
+        <button type="button" class="btn primary" data-action="run">Create and download PDF</button>
       </div>
       <div class="progress" data-progress hidden><div class="bar"></div></div>
       <div class="result" data-result hidden>

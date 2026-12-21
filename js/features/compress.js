@@ -1,7 +1,7 @@
 /* Thrash PDF — feature: Compress PDF */
 import {
   status, progress, download, formatBytes, nowStamp,
-  runOp, friendlyError, openPdfJs, renderPageToCanvas
+  runOp, friendlyError, openPdfJs, renderPageToCanvas, rememberOptions
 } from '../core.js';
 import { bindPicker, readPdfBytes } from '../file-handler.js';
 
@@ -17,6 +17,7 @@ export async function init(panel) {
   let pageCount = 0;
 
   const meta = panel.querySelector('[data-file-meta]');
+  rememberOptions(panel, 'pdf-compress');
 
   bindPicker(panel, 'pdf', async (files) => {
     const file = files[0];

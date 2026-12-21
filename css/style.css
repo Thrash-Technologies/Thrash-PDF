@@ -432,6 +432,29 @@ fieldset.field {
   .main { padding: 16px 12px 48px; }
 }
 
+/* Images -> PDF contact-sheet builder */
+.image-list li.dragging { opacity: 0.4; }
+.image-list .order { color: var(--accent); font-weight: 700; min-width: 1.5em; }
+.per-sheet { display: flex; align-items: center; gap: 8px; }
+.per-sheet input { width: 72px; }
+.per-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.per-presets .btn { padding: 4px 10px; font-size: 0.8rem; }
+.inline-fields { display: flex; align-items: center; gap: 8px; }
+.inline-fields input { width: 72px; }
+.sheet-preview { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.sheet-page { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sheet-page canvas {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  background: #fff;
+}
+.sheet-caption { color: var(--muted); font-size: 0.78rem; }
+.tool.dragging-files { outline: 2px dashed var(--accent); outline-offset: 8px; }
+.image-list { max-height: 320px; overflow-y: auto; }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }

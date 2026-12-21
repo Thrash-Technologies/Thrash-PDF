@@ -18,7 +18,8 @@ export function readFileBytes(file) {
 }
 
 const PDF_TYPES = ['application/pdf'];
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif'];
+const IMAGE_NAME_RE = /\.(jpe?g|png|webp|gif|bmp|avif)$/i;
 
 export function isPdfFile(file) {
   const name = (file.name || '').toLowerCase();
@@ -27,8 +28,7 @@ export function isPdfFile(file) {
 
 export function isImageFile(file) {
   if (IMAGE_TYPES.includes(file.type)) return true;
-  const name = (file.name || '').toLowerCase();
-  return !file.type && /\.(jpe?g|png|webp)$/.test(name);
+  return IMAGE_NAME_RE.test(file.name || '');
 }
 
 /** Reject empty selections and files with the wrong type before any work starts. */
@@ -40,7 +40,7 @@ export function validateFiles(files, kind) {
       throw new Error(`"${file.name}" is not a PDF file.`);
     }
     if (kind === 'image' && !isImageFile(file)) {
-      throw new Error(`"${file.name}" is not a supported image. Use JPG, PNG, or WebP.`);
+      throw new Error(`"${file.name}" is not a supported image. Use JPG, PNG, WebP, GIF, BMP, or AVIF.`);
     }
   }
   return Array.from(files);

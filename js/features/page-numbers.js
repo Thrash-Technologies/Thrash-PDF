@@ -1,5 +1,5 @@
 /* Thrash PDF — feature: Add Page Numbers */
-import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, bindScope, pageSpec } from '../core.js';
+import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, bindScope, pageSpec, rememberOptions } from '../core.js';
 import { bindPicker, readPdfBytes } from '../file-handler.js';
 
 export async function init(panel) {
@@ -10,6 +10,7 @@ export async function init(panel) {
   const scope = panel.querySelector('#pn-scope');
   const rangeInput = panel.querySelector('#pn-pages');
   bindScope(scope, rangeInput);
+  rememberOptions(panel, 'pdf-page-numbers');
 
   bindPicker(panel, 'pdf', async (files) => {
     const file = files[0];

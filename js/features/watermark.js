@@ -1,5 +1,5 @@
 /* Thrash PDF — feature: Add Watermark */
-import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, bindScope, pageSpec } from '../core.js';
+import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, bindScope, pageSpec, rememberOptions } from '../core.js';
 import { bindPicker, readPdfBytes, readFileBytes, isImageFile } from '../file-handler.js';
 
 async function imageDims(file) {
@@ -26,6 +26,7 @@ export async function init(panel) {
   const scope = panel.querySelector('#wm-scope');
   const rangeInput = panel.querySelector('#wm-pages');
   bindScope(scope, rangeInput);
+  rememberOptions(panel, 'pdf-watermark');
 
   const typeRadios = panel.querySelectorAll('input[name="wm-type"]');
   const textField = panel.querySelector('[data-wm-text]');
@@ -35,12 +36,15 @@ export async function init(panel) {
   const opacityValue = panel.querySelector('[data-opacity-value]');
 
   opacity.addEventListener('input', () => { opacityValue.textContent = opacity.value; });
+  opacityValue.textContent = opacity.value;
 
-  typeRadios.forEach((r) => r.addEventListener('change', () => {
+  const syncType = () => {
     const isText = panel.querySelector('input[name="wm-type"]:checked').value === 'text';
     textField.hidden = !isText;
     imageField.hidden = isText;
-  }));
+  };
+  typeRadios.forEach((r) => r.addEventListener('change', syncType));
+  syncType();
 
   imageInput.addEventListener('change', () => {
     imageFile = imageInput.files[0] || null;
