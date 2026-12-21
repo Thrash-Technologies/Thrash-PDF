@@ -4,7 +4,7 @@
  * Feature code and vendor libraries are fetched only when first needed.
  */
 
-import { friendlyError, status } from './core.js';
+import { friendlyError, status, bindShortcut } from './core.js';
 
 const FEATURE_MODULES = new Set([
   'merge', 'split', 'compress', 'rotate', 'organize',
@@ -77,5 +77,6 @@ function registerServiceWorker() {
 }
 
 wireNav();
+bindShortcut();
 open(location.hash.slice(1) || 'merge');
 registerServiceWorker();

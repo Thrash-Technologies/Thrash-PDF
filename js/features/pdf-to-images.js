@@ -1,5 +1,5 @@
 /* Thrash PDF — feature: PDF → Images */
-import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, openPdfJs, renderPageToCanvas, bindScope, pageSpec } from '../core.js';
+import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, openPdfJs, renderPageToCanvas, bindScope, pageSpec, rememberOptions } from '../core.js';
 import { bindPicker, readPdfBytes } from '../file-handler.js';
 
 export async function init(panel) {
@@ -16,11 +16,15 @@ export async function init(panel) {
   const scope = panel.querySelector('#pti-scope');
   const rangeInput = panel.querySelector('#pti-pages');
   bindScope(scope, rangeInput);
+  rememberOptions(panel, 'pdf-to-images');
 
-  format.addEventListener('change', () => {
+  const syncQuality = () => {
     qualityField.hidden = format.value !== 'jpeg';
-  });
-  quality.addEventListener('input', () => { qualityValue.textContent = quality.value; });
+    qualityValue.textContent = quality.value;
+  };
+  format.addEventListener('change', syncQuality);
+  quality.addEventListener('input', syncQuality);
+  syncQuality();
 
   bindPicker(panel, 'pdf', async (files) => {
     const file = files[0];
