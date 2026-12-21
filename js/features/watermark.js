@@ -1,6 +1,6 @@
-/* Thrash PDF — feature: Add Watermark */
-import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, bindScope, pageSpec, rememberOptions } from '../core.js';
-import { bindPicker, readPdfBytes, readFileBytes, isImageFile } from '../file-handler.js';
+/* Thrash PDF — feature: Add Watermark (single or batch) */
+import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, bindScope, pageSpec, rememberOptions, uniqueName } from '../core.js';
+import { bindPicker, createFileList, readPdfBytes, readFileBytes, isImageFile } from '../file-handler.js';
 
 async function imageDims(file) {
   try {
@@ -18,8 +18,6 @@ async function imageDims(file) {
 }
 
 export async function init(panel) {
-  let bytes = null;
-  let pageCount = 0;
   let imageFile = null;
 
   const meta = panel.querySelector('[data-file-meta]');
@@ -51,64 +49,117 @@ export async function init(panel) {
     status(panel, imageFile ? `Watermark image: ${imageFile.name}` : '');
   });
 
-  bindPicker(panel, 'pdf', async (files) => {
-    const file = files[0];
-    status(panel, 'Reading document…');
-    try {
-      bytes = await readPdfBytes(file);
-      pageCount = await runOp('getPageCount', bytes);
-      meta.textContent = `${file.name} — ${pageCount} page(s)`;
-      status(panel, 'Ready.', 'ok');
-    } catch (err) {
-      bytes = null;
-      meta.textContent = '';
-      status(panel, friendlyError(err), 'error');
+  const list = createFileList(panel.querySelector('[data-file-list]'), {
+    onChange: () => {
+      const n = list.count();
+      meta.textContent = n ? `${n} file(s) selected` : '';
+      if (n) status(panel, `${n} file(s) selected.`, 'ok');
+      else status(panel, '');
     }
   });
 
+  bindPicker(panel, 'pdf', (files) => {
+    list.add(files);
+  });
+
   panel.querySelector('[data-action="run"]').addEventListener('click', async () => {
-    if (!bytes) return status(panel, 'Choose a PDF file first.', 'error');
+    const files = list.getFiles();
+    if (!files.length) return status(panel, 'Choose a PDF file first.', 'error');
 
     try {
       const type = panel.querySelector('input[name="wm-type"]:checked').value;
       const spec = pageSpec(scope, rangeInput);
-      const pages = spec === 'all' ? null : window.ThrashOps.parseRanges(spec, pageCount);
-
-      const opts = {
+      const baseOpts = {
         type,
         opacity: parseInt(opacity.value, 10) / 100,
         rotation: parseFloat(panel.querySelector('#wm-rotation').value) || 0,
         position: panel.querySelector('#wm-position').value,
-        pages
       };
 
       if (type === 'text') {
         const text = panel.querySelector('#wm-text').value;
         if (!text.trim()) return status(panel, 'Enter some watermark text.', 'error');
-        opts.text = text;
-        opts.fontSize = Math.max(6, parseInt(panel.querySelector('#wm-font-size').value, 10) || 48);
+        baseOpts.text = text;
+        baseOpts.fontSize = Math.max(6, parseInt(panel.querySelector('#wm-font-size').value, 10) || 48);
       } else {
         if (!imageFile) return status(panel, 'Choose a watermark image (JPG or PNG).', 'error');
         if (!isImageFile(imageFile)) return status(panel, 'Watermark image must be JPG or PNG.', 'error');
         if (imageFile.type === 'image/webp') return status(panel, 'Watermark image must be JPG or PNG, not WebP.', 'error');
         status(panel, 'Reading watermark image…');
-        opts.imageBytes = await readFileBytes(imageFile);
-        opts.imageMime = imageFile.type;
+        baseOpts.imageBytes = await readFileBytes(imageFile);
+        baseOpts.imageMime = imageFile.type;
         const dims = await imageDims(imageFile);
-        opts.imageWidth = dims.width;
-        opts.imageHeight = dims.height;
+        baseOpts.imageWidth = dims.width;
+        baseOpts.imageHeight = dims.height;
       }
 
-      status(panel, 'Applying watermark…');
-      progress(panel, 'indeterminate');
-      const result = await runOp('watermark', bytes, opts);
-      const blob = new Blob([result], { type: 'application/pdf' });
-      download(panel, blob, `watermarked-${nowStamp()}.pdf`,
-        `${pages ? pages.length : pageCount} page(s), ${formatBytes(blob.size)}`);
-      status(panel, 'Done. Original document is unchanged.', 'ok');
+      if (files.length === 1) {
+        const file = files[0];
+        try {
+          status(panel, 'Reading document…');
+          const bytes = await readPdfBytes(file);
+          const pageCount = await runOp('getPageCount', bytes);
+          const pages = spec === 'all' ? null : window.ThrashOps.parseRanges(spec, pageCount);
+          status(panel, 'Applying watermark…');
+          progress(panel, 'indeterminate');
+          const result = await runOp('watermark', bytes, { ...baseOpts, pages });
+          const blob = new Blob([result], { type: 'application/pdf' });
+          download(panel, blob, `watermarked-${nowStamp()}.pdf`,
+            `${pages ? pages.length : pageCount} page(s), ${formatBytes(blob.size)}`);
+          status(panel, 'Done. Original document is unchanged.', 'ok');
+        } catch (err) {
+          status(panel, friendlyError(err), 'error');
+        } finally {
+          progress(panel, null);
+        }
+        return;
+      }
+
+      const results = [];
+      const failed = [];
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          status(panel, `Watermarking ${file.name} (${i + 1} of ${files.length})…`);
+          progress(panel, 'indeterminate');
+          try {
+            const bytes = await readPdfBytes(file);
+            const pageCount = await runOp('getPageCount', bytes);
+            const pages = spec === 'all' ? null : window.ThrashOps.parseRanges(spec, pageCount);
+            const result = await runOp('watermark', bytes, { ...baseOpts, pages });
+            results.push({
+              name: `${file.name.replace(/\.pdf$/i, '') || 'document'}_watermarked.pdf`,
+              blob: new Blob([result], { type: 'application/pdf' }),
+            });
+          } catch (err) {
+            failed.push(`${file.name}: ${friendlyError(err)}`);
+          }
+        }
+        if (!results.length) throw new Error(failed[0] || 'No files were watermarked.');
+        status(panel, 'Packing ZIP…');
+        const JSZip = await window.ThrashLibs.loadJSZip();
+        const zip = new JSZip();
+        const used = new Set();
+        let total = 0;
+        for (const r of results) {
+          zip.file(uniqueName(r.name, used), r.blob);
+          total += r.blob.size;
+        }
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        download(panel, zipBlob, `watermarked-${nowStamp()}.zip`,
+          `${results.length} PDF(s) in ZIP, ${formatBytes(total)}`);
+        if (failed.length) {
+          status(panel, `Watermarked ${results.length} file(s); ${failed.length} failed (${failed[0]}).`, 'error');
+        } else {
+          status(panel, `Watermarked ${results.length} file(s) into ZIP. Original files are unchanged.`, 'ok');
+        }
+      } catch (err) {
+        status(panel, friendlyError(err), 'error');
+      } finally {
+        progress(panel, null);
+      }
     } catch (err) {
       status(panel, friendlyError(err), 'error');
-    } finally {
       progress(panel, null);
     }
   });
