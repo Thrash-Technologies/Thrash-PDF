@@ -68,7 +68,7 @@ Options are remembered in local storage for your next visit. Press `Ctrl+Enter` 
 | **Organize** | Thumbnail grid — drag to reorder, select, duplicate, delete pages, then export. |
 | **Images → PDF** | Contact-sheet builder: JPG/PNG/WebP/GIF/BMP/AVIF images into one PDF with 1–30 images per sheet, automatic or fixed grid, A4 / F4 / Letter / Legal / A3 / A5 / fit-to-image, orientation, contain/cover, margin, gap, quality, live preview and 90° rotation. Add by picker, drag & drop or paste. |
 | **PDF → Images** | Render pages as PNG or JPG at 1× / 1.5× / 2× scale; multiple pages download as a ZIP. |
-| **Watermark** | Text or image watermark with opacity, position, rotation, and page selection — one or many PDFs at once (ZIP for several). |
+| **Watermark** | Text or image watermark with opacity, position, rotation, and page selection — one or many PDFs at once (ZIP for several). Rotated watermarks are placed by their rotated bounds, so they stay inside the page margins. |
 | **Page Numbers** | Configurable start, position, font size, and format — `1`, `1 / 20`, `Page 1 of 20` — one or many PDFs at once (ZIP for several). |
 | **Metadata** | Read and edit title, author, subject, and keywords. |
 

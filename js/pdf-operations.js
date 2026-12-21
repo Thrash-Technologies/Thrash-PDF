@@ -368,6 +368,28 @@
   }
 
   /**
+   * Place an item rotated around its centre. The item's rotated bounding box
+   * (not its unrotated box) is aligned to the chosen position, so a rotated
+   * watermark stays inside the page margins. Returns the draw anchor + angle.
+   */
+  function rotatedPlacement(pos, pageW, pageH, itemW, itemH, margin, rotationDeg) {
+    var angle = rotationDeg || 0;
+    var rot = angle * Math.PI / 180;
+    var cos = Math.cos(rot);
+    var sin = Math.sin(rot);
+    var boxW = itemW * Math.abs(cos) + itemH * Math.abs(sin);
+    var boxH = itemW * Math.abs(sin) + itemH * Math.abs(cos);
+    var box = positionPoint(pos, pageW, pageH, boxW, boxH, margin);
+    var cx = box.x + boxW / 2;
+    var cy = box.y + boxH / 2;
+    return {
+      x: cx - (itemW / 2) * cos + (itemH / 2) * sin,
+      y: cy - (itemW / 2) * sin - (itemH / 2) * cos,
+      rotation: angle
+    };
+  }
+
+  /**
    * Stamp a watermark onto selected pages.
    * opts: { type:'text'|'image', text, fontSize, imageBytes, imageMime,
    *         imageWidth, imageHeight, opacity, rotation, position, pages }
@@ -393,19 +415,13 @@
             var scale = Math.min(boxW / opts.imageWidth, boxH / opts.imageHeight);
             var w = opts.imageWidth * scale;
             var h = opts.imageHeight * scale;
-            var pos = positionPoint(opts.position, pw, ph, w, h, margin);
-            var rot = (opts.rotation || 0) * Math.PI / 180;
-            // rotate around the box centre: shift the anchor point
-            var cx = pos.x + w / 2;
-            var cy = pos.y + h / 2;
-            var cos = Math.cos(rot);
-            var sin = Math.sin(rot);
+            var place = rotatedPlacement(opts.position, pw, ph, w, h, margin, opts.rotation);
             page.drawImage(img, {
-              x: cx - (w / 2) * cos + (h / 2) * sin,
-              y: cy - (w / 2) * sin - (h / 2) * cos,
+              x: place.x,
+              y: place.y,
               width: w,
               height: h,
-              rotate: pdfLib.degrees(opts.rotation || 0),
+              rotate: pdfLib.degrees(place.rotation),
               opacity: opts.opacity
             });
           });
@@ -424,19 +440,14 @@
             var page = doc.getPage(i);
             var pw = page.getWidth();
             var ph = page.getHeight();
-            var pos = positionPoint(opts.position, pw, ph, w, h, margin);
-            var rot = (opts.rotation || 0) * Math.PI / 180;
-            var cx = pos.x + w / 2;
-            var cy = pos.y + h / 2;
-            var cos = Math.cos(rot);
-            var sin = Math.sin(rot);
+            var place = rotatedPlacement(opts.position, pw, ph, w, h, margin, opts.rotation);
             page.drawText(text, {
-              x: cx - (w / 2) * cos + (h / 2) * sin,
-              y: cy - (w / 2) * sin - (h / 2) * cos,
+              x: place.x,
+              y: place.y,
               size: size,
               font: font,
               color: pdfLib.rgb(0, 0, 0),
-              rotate: pdfLib.degrees(opts.rotation || 0),
+              rotate: pdfLib.degrees(place.rotation),
               opacity: opts.opacity
             });
           });
