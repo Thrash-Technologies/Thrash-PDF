@@ -158,7 +158,12 @@ export function runOp(op, ...args) {
   }
   // Fallback: run inline (also covers worker creation failures)
   if (typeof window.ThrashOps === 'object' && window.ThrashOps[op]) {
-    return Promise.resolve().then(() => window.ThrashOps[op](...args));
+    return Promise.resolve().then(async () => {
+      if (window.ThrashLibs && typeof window.ThrashLibs.loadPdfLib === 'function') {
+        await window.ThrashLibs.loadPdfLib();
+      }
+      return window.ThrashOps[op](...args);
+    });
   }
   return Promise.reject(new Error('Operation unavailable.'));
 }

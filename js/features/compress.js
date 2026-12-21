@@ -57,6 +57,7 @@ export async function init(panel) {
           height: canvas.height,
           mime: 'image/jpeg'
         });
+        canvas.width = canvas.height = 0;
         page.cleanup();
       }
       progress(panel, 90);

@@ -8,6 +8,7 @@ export async function init(panel) {
   let order = [];        // [{ id, src }] — src = original 0-based page index
   let selected = new Set();
   let nextId = 1;
+  let renderGen = 0;
   const thumbs = [];     // dataURL per original page index
 
   const meta = panel.querySelector('[data-file-meta]');
@@ -16,13 +17,16 @@ export async function init(panel) {
 
   bindPicker(panel, 'pdf', async (files) => {
     const file = files[0];
+    const gen = ++renderGen;
     status(panel, 'Reading document…');
     progress(panel, null);
     try {
       bytes = await readPdfBytes(file);
+      if (gen !== renderGen) return;
       fileName = file.name;
       const doc = await openPdfJs(bytes);
       try {
+        if (gen !== renderGen) return;
         const count = doc.numPages;
         order = [];
         selected = new Set();
@@ -35,19 +39,24 @@ export async function init(panel) {
         renderGrid();
 
         for (let i = 1; i <= count; i++) {
+          if (gen !== renderGen) return;
           status(panel, `Rendering thumbnail ${i} of ${count}…`);
           progress(panel, ((i - 1) / count) * 100);
           const page = await doc.getPage(i);
+          if (gen !== renderGen) { page.cleanup(); return; }
           const canvas = await renderPageToCanvas(page, 0.35);
+          if (gen !== renderGen) { page.cleanup(); return; }
           thumbs[i - 1] = canvas.toDataURL('image/jpeg', 0.7);
           page.cleanup();
           if (i % 5 === 0 || i === count) renderGrid(); // refresh in batches
         }
+        if (gen !== renderGen) return;
         status(panel, 'Ready. Drag pages or use the buttons to rearrange.', 'ok');
       } finally {
         doc.destroy();
       }
     } catch (err) {
+      if (gen !== renderGen) return;
       bytes = null;
       order = [];
       toolbar.hidden = true;
@@ -55,7 +64,7 @@ export async function init(panel) {
       renderGrid();
       status(panel, friendlyError(err), 'error');
     } finally {
-      progress(panel, null);
+      if (gen === renderGen) progress(panel, null);
     }
   });
 
@@ -149,10 +158,6 @@ export async function init(panel) {
   }
 
   /* ---------- selection helpers ---------- */
-
-  function selectedEntries() {
-    return order.filter((o) => selected.has(o.id));
-  }
 
   function moveSelected(dir) {
     if (!selected.size) return;

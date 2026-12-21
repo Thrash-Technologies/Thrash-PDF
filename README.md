@@ -23,7 +23,7 @@
 
 - **Local-first:** files are read with browser File APIs and processed in page memory — nothing is uploaded, ever.
 - **Ten tools:** merge, split, compress, rotate, organize, images → PDF, PDF → images, watermark, page numbers, metadata editor.
-- **Offline-ready:** a service worker caches application assets after the first visit; user documents are never cached.
+- **Offline-ready:** a service worker caches application assets after the first visit and loads pages from the network first so a new deploy arrives on the next visit; user documents are never cached.
 - **Honest compression:** the result is only reported as compressed when it is actually smaller than the original.
 - **Bundled dependencies:** pdf-lib, PDF.js, and JSZip ship inside the repository — zero CDN or third-party requests.
 
