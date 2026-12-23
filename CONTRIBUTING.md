@@ -16,6 +16,7 @@ Open an [issue](https://github.com/Thrash-Technologies/Thrash-PDF/issues) and in
 | Path | Content |
 |---|---|
 | `index.html`, `css/` | Page and styles |
+| `css/shell.css`, `js/shell.js` | Header, tabs, drop zone and shortcuts, the same in every Thrash tool: change them in all of them |
 | `js/app.js` | Navigation and lazy loading of tools |
 | `js/core.js`, `js/file-handler.js` | Status, downloads, file picking |
 | `js/pdf-operations.js` | PDF work with pdf-lib |

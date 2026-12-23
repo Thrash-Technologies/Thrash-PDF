@@ -53,7 +53,15 @@ python3 -m http.server 8080   # browse to http://localhost:8080
 
 Work any task the same way: choose a tool, load files, adjust options, press the action button, download the result. Drag-and-drop works everywhere but stays optional — every file picker uses the standard browser dialog.
 
-Options are remembered in local storage for your next visit. Press `Ctrl+Enter` (`Cmd+Enter` on macOS) to run the active tool.
+Options are remembered in local storage for your next visit. Drop files anywhere on the page or paste them.
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+O` | Choose files |
+| `Ctrl+V` | Paste copied files or a screenshot |
+| `Ctrl+Enter` | Run the active tool, also while typing in a field |
+
+On macOS use `Cmd` instead of `Ctrl`.
 
 > `npx serve`, nginx, and GitHub Pages work identically. Opening `index.html` via `file://` covers basic tools; service workers and workers require a real server.
 
@@ -81,9 +89,11 @@ thrash-pdf/
 ├── sw.js                     # service worker — app assets only, never user files
 ├── LICENSE                   # GPL-3.0
 ├── css/
-│   └── style.css             # dark & gold theme
+│   ├── style.css             # dark & gold theme
+│   └── shell.css             # header, tabs and drop zone shared by all Thrash tools
 ├── js/
 │   ├── app.js                # navigation, lazy feature loading
+│   ├── shell.js              # page-wide drop, paste and shortcuts, shared
 │   ├── core.js               # status, progress, download, error helpers
 │   ├── file-handler.js       # picking, drag-drop, validation, file lists
 │   ├── pdf-operations.js     # all pdf-lib ops — DOM-free, shared with worker

@@ -490,6 +490,10 @@ export async function init(panel) {
     addFiles(files);
   });
 
+  panel.querySelector('[data-drop]').addEventListener('click', (e) => {
+    if (!e.target.closest('label, input')) input.click();
+  });
+
   panel.addEventListener('dragenter', (e) => {
     e.preventDefault();
     panel.classList.add('dragging-files');
