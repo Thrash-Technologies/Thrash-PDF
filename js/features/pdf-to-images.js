@@ -15,8 +15,8 @@ export async function init(panel) {
   const qualityValue = panel.querySelector('[data-quality-value]');
   const scope = panel.querySelector('#pti-scope');
   const rangeInput = panel.querySelector('#pti-pages');
-  bindScope(scope, rangeInput);
   rememberOptions(panel, 'pdf-to-images');
+  bindScope(scope, rangeInput); // after restoring, so the range field matches the saved scope
 
   const syncQuality = () => {
     qualityField.hidden = format.value !== 'jpeg';

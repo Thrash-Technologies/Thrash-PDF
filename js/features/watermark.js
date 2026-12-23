@@ -1,6 +1,14 @@
 /* Thrash PDF — feature: Add Watermark (single or batch) */
 import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, bindScope, pageSpec, rememberOptions, uniqueName } from '../core.js';
-import { bindPicker, createFileList, readPdfBytes, readFileBytes, isImageFile } from '../file-handler.js';
+import { bindPicker, createFileList, readPdfBytes, readFileBytes } from '../file-handler.js';
+
+/** Decide by content, not by name or reported type: only JPG and PNG can be embedded. */
+function sniffImage(bytes) {
+  const b = new Uint8Array(bytes instanceof ArrayBuffer ? bytes : bytes.buffer, bytes.byteOffset || 0, Math.min(8, bytes.byteLength));
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png';
+  return null;
+}
 
 async function imageDims(file) {
   try {
@@ -23,8 +31,8 @@ export async function init(panel) {
   const meta = panel.querySelector('[data-file-meta]');
   const scope = panel.querySelector('#wm-scope');
   const rangeInput = panel.querySelector('#wm-pages');
-  bindScope(scope, rangeInput);
   rememberOptions(panel, 'pdf-watermark');
+  bindScope(scope, rangeInput); // after restoring, so the range field matches the saved scope
 
   const typeRadios = panel.querySelectorAll('input[name="wm-type"]');
   const textField = panel.querySelector('[data-wm-text]');
@@ -83,11 +91,10 @@ export async function init(panel) {
         baseOpts.fontSize = Math.max(6, parseInt(panel.querySelector('#wm-font-size').value, 10) || 48);
       } else {
         if (!imageFile) return status(panel, 'Choose a watermark image (JPG or PNG).', 'error');
-        if (!isImageFile(imageFile)) return status(panel, 'Watermark image must be JPG or PNG.', 'error');
-        if (imageFile.type === 'image/webp') return status(panel, 'Watermark image must be JPG or PNG, not WebP.', 'error');
         status(panel, 'Reading watermark image…');
         baseOpts.imageBytes = await readFileBytes(imageFile);
-        baseOpts.imageMime = imageFile.type;
+        baseOpts.imageMime = sniffImage(baseOpts.imageBytes);
+        if (!baseOpts.imageMime) return status(panel, 'Watermark image must be JPG or PNG.', 'error');
         const dims = await imageDims(imageFile);
         baseOpts.imageWidth = dims.width;
         baseOpts.imageHeight = dims.height;

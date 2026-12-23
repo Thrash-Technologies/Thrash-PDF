@@ -6,8 +6,8 @@ export async function init(panel) {
   const meta = panel.querySelector('[data-file-meta]');
   const scope = panel.querySelector('#pn-scope');
   const rangeInput = panel.querySelector('#pn-pages');
-  bindScope(scope, rangeInput);
   rememberOptions(panel, 'pdf-page-numbers');
+  bindScope(scope, rangeInput); // after restoring, so the range field matches the saved scope
 
   const list = createFileList(panel.querySelector('[data-file-list]'), {
     onChange: () => {

@@ -1,25 +1,13 @@
 /* Thrash PDF — feature: Rotate PDF (single or batch) */
-import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, bindScope, pageSpec, rememberOptions } from '../core.js';
+import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, bindScope, pageSpec, rememberOptions, uniqueName } from '../core.js';
 import { bindPicker, createFileList, readPdfBytes } from '../file-handler.js';
-
-function uniqueName(name, used) {
-  if (!used.has(name)) { used.add(name); return name; }
-  const dot = name.lastIndexOf('.');
-  const stem = dot > 0 ? name.slice(0, dot) : name;
-  const ext = dot > 0 ? name.slice(dot) : '';
-  let n = 2;
-  let candidate = `${stem}-${n}${ext}`;
-  while (used.has(candidate)) { n += 1; candidate = `${stem}-${n}${ext}`; }
-  used.add(candidate);
-  return candidate;
-}
 
 export async function init(panel) {
   const meta = panel.querySelector('[data-file-meta]');
   const scope = panel.querySelector('#rotate-scope');
   const rangeInput = panel.querySelector('#rotate-pages');
-  bindScope(scope, rangeInput);
   rememberOptions(panel, 'pdf-rotate');
+  bindScope(scope, rangeInput); // after restoring, so the range field matches the saved scope
 
   const list = createFileList(panel.querySelector('[data-file-list]'), {
     onChange: () => {
