@@ -89,6 +89,9 @@ export function bindPicker(panel, kind, handler) {
   });
 
   if (!zone) return;
+  zone.addEventListener('click', (e) => { // a click beside the button also opens the picker
+    if (!e.target.closest('label, input')) input.click();
+  });
   let depth = 0;
   zone.addEventListener('dragenter', (e) => {
     e.preventDefault();

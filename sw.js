@@ -4,15 +4,17 @@
  * cached here: they only exist as in-memory object URLs during a session.
  */
 
-const CACHE = 'thrash-pdf-v7';
+const CACHE = 'thrash-pdf-v8';
 
 const ASSETS = [
   './',
   'index.html',
   'css/style.css',
+  'css/shell.css',
   'manifest.json',
   'assets/icons/icon.svg',
   'js/app.js',
+  'js/shell.js',
   'js/core.js',
   'js/file-handler.js',
   'js/pdf-operations.js',
@@ -44,7 +46,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('thrash-pdf-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
