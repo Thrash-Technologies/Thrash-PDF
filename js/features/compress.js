@@ -43,10 +43,12 @@ export async function init(panel) {
         const canvas = await renderPageToCanvas(page, cfg.scale);
         const blob = await new Promise((resolve, reject) =>
           canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not encode page image.'))), 'image/jpeg', cfg.quality));
+        // Keep the page's real size in points; the canvas is larger at scale > 1.
+        const size = page.getViewport({ scale: 1 });
         items.push({
           bytes: new Uint8Array(await blob.arrayBuffer()),
-          width: canvas.width,
-          height: canvas.height,
+          width: size.width,
+          height: size.height,
           mime: 'image/jpeg'
         });
         canvas.width = canvas.height = 0;

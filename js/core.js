@@ -118,7 +118,7 @@ export function friendlyError(err) {
   const msg = String((err && err.message) || err || 'Unknown error');
   if (/password-protected|encrypted/i.test(msg)) return 'This PDF is password-protected. Remove the password before using it.';
   // Validation messages are already user-facing — pass them through unchanged.
-  if (/Invalid page range|out of bounds|backwards|at least one page|at least two|no pages left|not a supported image|Unsupported image|Enter a valid|Enter some|Choose a/i.test(msg)) return msg;
+  if (/Invalid page range|out of bounds|backwards|at least one page|at least two|no pages left|not a supported image|Unsupported image|Enter a valid|Enter some|Choose a|can only use Latin/i.test(msg)) return msg;
   if (/valid PDF|not a pdf|structure|parse|header/i.test(msg)) return "This file doesn't appear to be a valid PDF document.";
   if (/memory|allocation|RangeError/i.test(msg)) return 'Ran out of browser memory. Try a smaller document or fewer pages.';
   if (/worker/i.test(msg)) return 'Processing failed to start. Reload the page and try again.';
@@ -191,11 +191,11 @@ export function runOp(op, ...args) {
 
 /** Wires a scope <select> to its range <input>: disables input unless scope=range. */
 export function bindScope(select, input) {
-  const sync = () => {
-    input.disabled = select.value !== 'range';
+  const sync = () => { input.disabled = select.value !== 'range'; };
+  select.addEventListener('change', () => {
+    sync();
     if (!input.disabled) input.focus();
-  };
-  select.addEventListener('change', sync);
+  });
   sync();
   return sync;
 }

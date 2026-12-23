@@ -390,6 +390,38 @@
   }
 
   /**
+   * Describe a page the way a reader sees it: the visible (crop) box with the
+   * page's /Rotate applied. point() converts reader coordinates (origin at the
+   * visible bottom-left) to page coordinates; angle is what upright items need.
+   */
+  function visualFrame(page) {
+    var box = page.getCropBox();
+    var angle = (((page.getRotation().angle || 0) % 360) + 360) % 360;
+    var swap = angle === 90 || angle === 270;
+    return {
+      width: swap ? box.height : box.width,
+      height: swap ? box.width : box.height,
+      angle: angle,
+      point: function (vx, vy) {
+        var x = vx, y = vy;
+        if (angle === 90) { x = box.width - vy; y = vx; }
+        else if (angle === 180) { x = box.width - vx; y = box.height - vy; }
+        else if (angle === 270) { x = vy; y = box.height - vx; }
+        return { x: box.x + x, y: box.y + y };
+      }
+    };
+  }
+
+  /** The standard PDF fonts only cover Latin text; say so instead of failing deep in pdf-lib. */
+  function assertEncodable(font, text) {
+    try {
+      font.encodeText(text);
+    } catch (e) {
+      throw new Error('Text on pages can only use Latin letters, digits and common punctuation. Use an image watermark for other scripts or emoji.');
+    }
+  }
+
+  /**
    * Stamp a watermark onto selected pages.
    * opts: { type:'text'|'image', text, fontSize, imageBytes, imageMime,
    *         imageWidth, imageHeight, opacity, rotation, position, pages }
@@ -408,20 +440,22 @@
         return embed.then(function (img) {
           targets.forEach(function (i) {
             var page = doc.getPage(i);
-            var pw = page.getWidth();
-            var ph = page.getHeight();
+            var frame = visualFrame(page);
+            var pw = frame.width;
+            var ph = frame.height;
             var boxW = pw * 0.5;
             var boxH = ph * 0.5;
             var scale = Math.min(boxW / opts.imageWidth, boxH / opts.imageHeight);
             var w = opts.imageWidth * scale;
             var h = opts.imageHeight * scale;
             var place = rotatedPlacement(opts.position, pw, ph, w, h, margin, opts.rotation);
+            var at = frame.point(place.x, place.y);
             page.drawImage(img, {
-              x: place.x,
-              y: place.y,
+              x: at.x,
+              y: at.y,
               width: w,
               height: h,
-              rotate: pdfLib.degrees(place.rotation),
+              rotate: pdfLib.degrees(place.rotation + frame.angle),
               opacity: opts.opacity
             });
           });
@@ -433,21 +467,24 @@
       return doc.embedFont(pdfLib.StandardFonts.Helvetica)
         .then(function (font) {
           var text = opts.text || 'DRAFT';
+          assertEncodable(font, text);
           var size = opts.fontSize || 48;
           var w = font.widthOfTextAtSize(text, size);
           var h = size;
           targets.forEach(function (i) {
             var page = doc.getPage(i);
-            var pw = page.getWidth();
-            var ph = page.getHeight();
+            var frame = visualFrame(page);
+            var pw = frame.width;
+            var ph = frame.height;
             var place = rotatedPlacement(opts.position, pw, ph, w, h, margin, opts.rotation);
+            var at = frame.point(place.x, place.y);
             page.drawText(text, {
-              x: place.x,
-              y: place.y,
+              x: at.x,
+              y: at.y,
               size: size,
               font: font,
               color: pdfLib.rgb(0, 0, 0),
-              rotate: pdfLib.degrees(place.rotation),
+              rotate: pdfLib.degrees(place.rotation + frame.angle),
               opacity: opts.opacity
             });
           });
@@ -473,22 +510,26 @@
           var text = String(opts.format || '{n}')
             .replace(/\{n\}/g, String(n))
             .replace(/\{total\}/g, String(total));
+          assertEncodable(font, text);
           var size = opts.fontSize || 12;
           var w = font.widthOfTextAtSize(text, size);
           var page = doc.getPage(i);
-          var pw = page.getWidth();
-          var ph = page.getHeight();
+          var frame = visualFrame(page);
+          var pw = frame.width;
+          var ph = frame.height;
           var pos = opts.position || 'bottom-center';
           var top = pos.indexOf('top') >= 0;
           var col = pos.indexOf('left') >= 0 ? 'left' : (pos.indexOf('right') >= 0 ? 'right' : 'center');
           var x = col === 'left' ? margin : (col === 'right' ? pw - w - margin : (pw - w) / 2);
           var y = top ? ph - size - margin : margin;
+          var at = frame.point(x, y);
           page.drawText(text, {
-            x: x,
-            y: y,
+            x: at.x,
+            y: at.y,
             size: size,
             font: font,
-            color: pdfLib.rgb(0, 0, 0)
+            color: pdfLib.rgb(0, 0, 0),
+            rotate: pdfLib.degrees(frame.angle)
           });
         });
         return saveDoc(doc);

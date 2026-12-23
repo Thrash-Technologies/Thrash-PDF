@@ -1,5 +1,5 @@
 /* Thrash PDF — feature: Split PDF */
-import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError } from '../core.js';
+import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, uniqueName } from '../core.js';
 import { bindPicker, readPdfBytes } from '../file-handler.js';
 
 export async function init(panel) {
@@ -39,10 +39,11 @@ export async function init(panel) {
     return window.ThrashOps.parseRangeGroups(rangesInput.value, pageCount);
   }
 
-  async function zipEntries(entries, zipName) {
+  async function zipEntries(entries) {
     const JSZip = await window.ThrashLibs.loadJSZip();
     const zip = new JSZip();
-    for (const entry of entries) zip.file(`${entry.label}.pdf`, entry.data);
+    const used = new Set();
+    for (const entry of entries) zip.file(uniqueName(`${entry.label}.pdf`, used), entry.data);
     return zip.generateAsync({ type: 'blob' });
   }
 
